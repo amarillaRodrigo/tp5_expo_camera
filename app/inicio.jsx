@@ -1,14 +1,72 @@
-import { View, Text, Pressable } from "react-native";
-import { useRouter } from "expo-router";
+import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { getData } from '../utils/storage';
+import { useEffect, useState } from 'react';
 
-export default function Inicio(){
+export default function Inicio() {
     const router = useRouter();
-    return(
-        <View style={{flex:1, padding:24, alignItems:"center", justifyContent:"center", gap:16}}>
-            <Text style={{fontSize:25, fontWeight:"black"}}>Login exitoso</Text>
-            <Pressable onPress={() => router.replace("/")} style={{backgroundColor:"#111827", padding:12, borderRadius:20}}>
-            <Text style={{color:"white", fontSize:20, fontWeight:"black"}}>Cerrar Sesión</Text>
-            </Pressable>
+    const [hasRegisteredFace, setHasRegisteredFace] = useState(false);
+
+    useEffect(() => {
+        checkFaceRegistration();
+    }, []);
+
+    const checkFaceRegistration = async () => {
+        const registered = await getData('hasRegisteredFace');
+        setHasRegisteredFace(registered === 'true');
+    };
+
+    return (
+        <View style={styles.container}>
+            <Text style={styles.title}>Bienvenido</Text>
+            
+            <View style={styles.buttonContainer}>
+                <Pressable 
+                    style={[styles.button, styles.primaryButton]}
+                    onPress={() => router.push('/cuil')}
+                >
+                    <Text style={styles.buttonText}>Registrarme</Text>
+                </Pressable>
+                <Pressable 
+                    style={[styles.button, styles.primaryButton]}
+                    onPress={() => router.push('/login-cuil')}
+                >
+                    <Text style={styles.buttonText}>Reconocerme</Text>
+                </Pressable>
+            </View>
         </View>
-    )
+    );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+        backgroundColor: '#f5f5f5',
+    },
+    title: {
+        fontSize: 24,
+        fontWeight: 'bold',
+        marginBottom: 30,
+    },
+    buttonContainer: {
+        width: '100%',
+        maxWidth: 300,
+        gap: 15,
+    },
+    button: {
+        padding: 15,
+        borderRadius: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    primaryButton: {
+        backgroundColor: '#111827',
+    },
+    buttonText: {
+        color: 'white',
+        fontWeight: 'bold',
+    },
+});
